@@ -109,6 +109,7 @@ public partial class HoverFluentControl : HoverControlBase
 
         SecondaryButton.IsVisible = !isMiniLayout;
         SecondaryButton.Width = 56;
-        HintText.IsVisible = !isMiniLayout;
+        // Mini 布局没有透明按钮，隐藏其标签；「快速抽取」标签始终保留
+        Label2.IsVisible = !isMiniLayout;
     }
 }

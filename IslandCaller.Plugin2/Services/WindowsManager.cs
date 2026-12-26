@@ -82,22 +82,8 @@ internal class WindowsManager
             return;
         }
 
-        if (_liquidGlassRuntime.IsReady && Settings.Instance.Call.ShowerTheme == 1)
-        {
-            var result = NativeGlass.GlassShower(text);
-            if (result >= 0)
-            {
-                var id = ++_showerId;
-                try { await Task.Delay(TimeSpan.FromSeconds(duration), token); }
-                catch (OperationCanceledException) { }
-                finally
-                {
-                    if (_showerId == id) NativeGlass.GlassClose(1);
-                }
-                return;
-            }
-            _logger.LogWarning("原生展示窗口创建失败 {Result:X8}，使用 Fluent", result);
-        }
+        // LiquidGlass 主题：滚动阶段仍使用 Fluent 窗口，揭晓时把结果交给原生窗口展示。
+        var useNativeShower = _liquidGlassRuntime.IsReady && Settings.Instance.Call.ShowerTheme == 1;
 
         var icon = new FluentIcon
         {
@@ -177,8 +163,29 @@ internal class WindowsManager
         showerWindow.Show();
         try
         {
-            // SecRandom 风格抽取动画：候选名滚动 + FadeFloat 揭晓，然后按设定时长展示结果。
-            await PlayDrawRevealAsync(showPanel, nameText, rollCandidates, text, token);
+            // SecRandom 风格抽取动画：先在候选名单中由快到慢滚动（两种主题都会经过这一段）。
+            await PlayRollAsync(nameText, rollCandidates, token);
+
+            if (useNativeShower)
+            {
+                var result = NativeGlass.GlassShower(text);
+                if (result >= 0)
+                {
+                    var id = ++_showerId;
+                    // 滚动结束，关闭滚动窗口，交给 LiquidGlass 窗口展示结果
+                    showerWindow.Close();
+                    try { await Task.Delay(TimeSpan.FromSeconds(duration), token); }
+                    finally
+                    {
+                        if (_showerId == id) NativeGlass.GlassClose(1);
+                    }
+                    return;
+                }
+                _logger.LogWarning("原生展示窗口创建失败 {Result:X8}，使用 Fluent", result);
+            }
+
+            // FadeFloat 揭晓最终结果，然后按设定时长展示。
+            await PlayRevealAsync(showPanel, nameText, text, token);
             await Task.Delay((int)(duration * 1000), token);
         }
         catch (OperationCanceledException)
@@ -215,31 +222,38 @@ internal class WindowsManager
     }
 
     /// <summary>
-    /// SecRandom 风格的抽取展示动画：先在候选名单中由快到慢滚动（间隔 40ms→200ms 二次减速），
-    /// 再以 FadeFloat 揭晓最终结果——透明度 0→1、上浮 34px、缩放 0.96→1，缓出曲线。
+    /// SecRandom 风格的候选名滚动：间隔从 40ms 二次减速到 200ms，模拟抽取定格过程。
+    /// 候选池为空时直接返回，不阻塞展示流程。
     /// </summary>
-    private static async Task PlayDrawRevealAsync(
-        Control showPanel, TextBlock nameText, IReadOnlyList<string> candidates, string finalText, CancellationToken token)
+    private static async Task PlayRollAsync(TextBlock nameText, IReadOnlyList<string> candidates, CancellationToken token)
     {
-        if (candidates.Count > 0)
+        if (candidates.Count == 0)
         {
-            var stopwatch = Stopwatch.StartNew();
-            var previous = string.Empty;
-            while (stopwatch.Elapsed.TotalMilliseconds < RollDurationMs)
-            {
-                var next = candidates[Random.Shared.Next(candidates.Count)];
-                while (candidates.Count > 1 && next == previous)
-                {
-                    next = candidates[Random.Shared.Next(candidates.Count)];
-                }
-                previous = next;
-                nameText.Text = next;
-                var progress = Math.Min(1.0, stopwatch.Elapsed.TotalMilliseconds / RollDurationMs);
-                var delay = RollIntervalStartMs + (RollIntervalEndMs - RollIntervalStartMs) * progress * progress;
-                await Task.Delay((int)delay, token);
-            }
+            return;
         }
 
+        var stopwatch = Stopwatch.StartNew();
+        var previous = string.Empty;
+        while (stopwatch.Elapsed.TotalMilliseconds < RollDurationMs)
+        {
+            var next = candidates[Random.Shared.Next(candidates.Count)];
+            while (candidates.Count > 1 && next == previous)
+            {
+                next = candidates[Random.Shared.Next(candidates.Count)];
+            }
+            previous = next;
+            nameText.Text = next;
+            var progress = Math.Min(1.0, stopwatch.Elapsed.TotalMilliseconds / RollDurationMs);
+            var delay = RollIntervalStartMs + (RollIntervalEndMs - RollIntervalStartMs) * progress * progress;
+            await Task.Delay((int)delay, token);
+        }
+    }
+
+    /// <summary>
+    /// FadeFloat 揭晓（对应 SecRandom DrawAnimationHelper）：透明度 0→1、上浮 34px、缩放 0.96→1，缓出曲线。
+    /// </summary>
+    private static async Task PlayRevealAsync(Control showPanel, TextBlock nameText, string finalText, CancellationToken token)
+    {
         nameText.Text = finalText;
         showPanel.Opacity = 0;
         showPanel.RenderTransformOrigin = RelativePoint.Center;

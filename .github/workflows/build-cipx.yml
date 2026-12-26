@@ -1,9 +1,13 @@
 name: Build CIPX
 
-# 专用构建流水线：生成 .cipx 并以 Artifact 方式提供下载（不发布 Release）。
-# 运行结束后，在运行页面的 Summary 中生成下载入口（GitHub Actions / Nightly.link / GhProxy）。
+# 使用 ClassIsland.PluginSdk 内置的 CreateCipx target 打包
+# CreateCipx 会在 dotnet build 后自动把 $(OutputPath) 打包为 .cipx 并生成 MD5
+# 不使用 dotnet publish，因此不会带出 runtime 和多余的依赖 dll
+# Native 工程（NativeGlass/UrlHandler）在 Windows 构建机上由 vswhere 定位 MSBuild 现编，与 Package-Release.ps1 行为一致
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -13,65 +17,86 @@ jobs:
   build-cipx:
     name: build-cipx
     runs-on: windows-latest
+
     steps:
-      - name: Check out source
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up .NET
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 11.0.x
+          # 项目 LangVersion=14，需要 .NET 9+ SDK
+          dotnet-version: '11.0.x'
 
-      - name: Read plugin version
+      - name: Restore
+        run: dotnet restore IslandCaller.Plugin2/IslandCaller.Plugin2.csproj
+
+      - name: Build (CreateCipx target 自动打包)
+        run: dotnet build --no-restore -c Release -p:CreateCipx=true IslandCaller.Plugin2/IslandCaller.Plugin2.csproj
+
+      - name: Read version from manifest
         id: version
         shell: pwsh
         run: |
-          $versionLine = Select-String -Path IslandCaller.Plugin2/manifest.yml -Pattern '^version:\s*(\d+\.\d+\.\d+\.\d+)'
-          if (!$versionLine) { throw 'Missing four-part plugin version.' }
-          "version=$($versionLine.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+          $content = Get-Content IslandCaller.Plugin2/manifest.yml -Raw
+          if ($content -match 'version:\s*(\S+)') {
+            "version=$($matches[1].Trim())" >> $env:GITHUB_OUTPUT
+            Write-Host "Plugin version: $($matches[1].Trim())"
+          } else {
+            "version=unknown" >> $env:GITHUB_OUTPUT
+          }
 
-      - name: Build and package CIPX
+      - name: Rename CIPX with version
         shell: pwsh
         run: |
-          ./scripts/Package-Release.ps1 -Version $env:PLUGIN_VERSION
-          Copy-Item "artifacts/release/$env:PLUGIN_VERSION/IslandCaller.Plugin2.cipx" artifacts/
-        env:
-          PLUGIN_VERSION: ${{ steps.version.outputs.version }}
+          $version = "${{ steps.version.outputs.version }}"
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          $artifactName = "IslandCaller.Plugin2-$version-$sha.cipx"
+          # CreateCipx 生成在 IslandCaller.Plugin2/cipx/IslandCaller.Plugin2.cipx
+          $src = "IslandCaller.Plugin2/cipx/IslandCaller.Plugin2.cipx"
+          if (-not (Test-Path $src)) {
+            Write-Error "CIPX not found at $src"
+            exit 1
+          }
+          Copy-Item $src $artifactName
+          "artifactName=$artifactName" >> $env:GITHUB_ENV
+          Write-Host "Generated: $artifactName"
+          Get-Item $artifactName | Format-List Name,Length
 
-      - name: Upload CIPX artifact
-        id: upload
+      - name: Upload CIPX Artifact
         uses: actions/upload-artifact@v4
         with:
           name: IslandCaller.Plugin2-cipx
+          path: ./${{ env.artifactName }}
           if-no-files-found: error
-          path: artifacts/IslandCaller.Plugin2.cipx
 
       # 在 Job Summary 中生成下载页；如需更换 GhProxy 加速镜像域名，
-      # 修改下方 GHPROXY_FAST_MIRROR / GHPROXY_MIRROR 两个变量即可。
-      - name: Write download summary
+      # 修改下方 $ghproxyLink / $mirrorLink 两个变量即可。
+      - name: Generate Build Summary
         shell: pwsh
-        env:
-          PLUGIN_VERSION: ${{ steps.version.outputs.version }}
-          COMMIT_SHA: ${{ github.sha }}
-          RUN_NUMBER: ${{ github.run_number }}
-          REPOSITORY: ${{ github.repository }}
-          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
-          GHPROXY_FAST_MIRROR: https://ghproxy.net
-          GHPROXY_MIRROR: https://gh-proxy.com
         run: |
-          $nightly = "https://nightly.link/$env:REPOSITORY/actions/artifacts/$env:ARTIFACT_ID.zip"
+          $sha7 = "${{ github.sha }}".Substring(0, 7)
+          $runId = "${{ github.run_id }}"
+          $repo = "${{ github.repository }}"
+          $version = "${{ steps.version.outputs.version }}"
+          $artifactName = "${{ env.artifactName }}"
+          $nightlyLink = "https://nightly.link/$repo/actions/runs/$runId/IslandCaller.Plugin2-cipx.zip"
+          # ghproxy.com / mirror.ghproxy.com 已停服，改用以下可用镜像
+          $ghproxyLink = "https://ghproxy.net/$nightlyLink"
+          $mirrorLink = "https://gh-proxy.com/$nightlyLink"
+
           $lines = @(
             '# CIPX 插件包构建'
             ''
-            "- 版本：$env:PLUGIN_VERSION"
-            "- 提交：$env:COMMIT_SHA"
-            "- 跑道：#$env:RUN_NUMBER"
+            "- 版本：$version"
+            "- 提交：${{ github.sha }}"
+            "- 跑道：#${{ github.run_number }}"
+            ('- 产物文件：`' + $artifactName + '`')
             ''
-            "- [GitHub Actions 下载]($env:ARTIFACT_URL)"
-            "- [Nightly.link 下载]($nightly)"
-            "- [GhProxy 加速镜像]($env:GHPROXY_FAST_MIRROR/$nightly)"
-            "- [GhProxy 镜像]($env:GHPROXY_MIRROR/$nightly)"
+            "- [GitHub Actions 下载](https://github.com/$repo/actions/runs/$runId)"
+            "- [Nightly.link 下载]($nightlyLink)"
+            "- [GhProxy 加速镜像]($ghproxyLink)"
+            "- [GhProxy 镜像]($mirrorLink)"
             ''
             '## 安装方法'
             ''
