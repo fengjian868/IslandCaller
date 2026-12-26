@@ -72,5 +72,13 @@ jobs:
             "- [Nightly.link 下载]($nightly)"
             "- [GhProxy 加速镜像]($env:GHPROXY_FAST_MIRROR/$nightly)"
             "- [GhProxy 镜像]($env:GHPROXY_MIRROR/$nightly)"
+            ''
+            '## 安装方法'
+            ''
+            '1. 点击上方链接下载 .zip 文件'
+            '2. **解压** zip，得到 .cipx 文件（不要直接用 zip 安装）'
+            '3. 在 ClassIsland 中：设置 → 插件 → 从文件安装 → 选择 .cipx 文件'
+            ''
+            '*注: GitHub Actions artifact 总是以 zip 形式提供，需先解压取出 cipx*'
           )
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($lines -join "`n") -Encoding utf8
