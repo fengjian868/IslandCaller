@@ -64,7 +64,7 @@ dotnet run --project IslandCaller.GlassTest -c Debug -p:UsePrebuiltNativeGlass=t
 
 **在 ClassIsland 中调试 Plugin2**
 
-Plugin2 是类库。先构建插件，让 ClassIsland 加载包含 `manifest.yml` 的构建输出目录。Debug 默认目录为 `IslandCaller.Plugin2/bin/Debug/net10.0-windows10.0.19041.0/`。如果使用独立的插件安装目录，请同步整个输出目录。调试时可附加到 ClassIsland 进程。要捕获启动阶段的断点，应从调试器启动宿主。
+Plugin2 是类库。先构建插件，让 ClassIsland 加载包含 `manifest.yml` 的构建输出目录。Debug 默认目录为 `IslandCaller.Plugin2/bin/Debug/net8.0/`。如果使用独立的插件安装目录，请同步整个输出目录。调试时可附加到 ClassIsland 进程。要捕获启动阶段的断点，应从调试器启动宿主。
 
 项目的 [启动配置](../IslandCaller.Plugin2/Properties/launchSettings.json) 指定外部程序。按 F5 前检查 ClassIsland 可执行文件路径和启动参数是否适用于本机。
 

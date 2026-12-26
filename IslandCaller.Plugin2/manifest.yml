@@ -10,7 +10,7 @@ entranceAssembly: "IslandCaller.Plugin2.dll"
 url: https://github.com/HickoryTrail/IslandCaller
 author: HickoryTrail
 version: 0.0.0.0
-apiVersion: 2.1.1.0
+apiVersion: 2.1.0.1
 icon: icon.png
 repoOwner: HickoryTrail
 repoName: IslandCaller
