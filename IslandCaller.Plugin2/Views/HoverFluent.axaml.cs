@@ -18,20 +18,26 @@ public partial class HoverFluent : HoverWindowBase
 
     protected override void ApplyThemeTopmost()
     {
-        if (!HoverControl.IsSecondaryButtonEffectivelyEnabled)
-        {
-            HoverControl.ResetSecondaryButtonForeground();
-            return;
-        }
-
+        // 次按钮背景透明，直接采样其所在区域的亮度自适应前景色
         var foreground = Colors.Black;
-        if (HoverControl.TryGetSecondaryButtonScreenRect(out var buttonRect)
+        if (HoverControl.IsSecondaryButtonEffectivelyEnabled
+            && HoverControl.TryGetSecondaryButtonScreenRect(out var buttonRect)
             && _screenBrightnessHelper.TryGetAverageRelativeLuminance(buttonRect, out var luminance))
         {
             foreground = ScreenBrightnessHelper.GetRecommendedForeground(luminance);
         }
 
-        HoverControl.SetSecondaryButtonForeground(foreground);
-        _logger.LogTrace("已更新 Fluent 次按钮前景色。");
+        if (HoverControl.IsSecondaryButtonEffectivelyEnabled)
+        {
+            HoverControl.SetSecondaryButtonForeground(foreground);
+        }
+        else
+        {
+            HoverControl.ResetSecondaryButtonForeground();
+        }
+
+        // 按钮下方标签同样按各自位置背景亮度自适应（深色背景白字、浅色背景黑字）
+        HoverControl.ApplyLabelsForegroundTheme(_screenBrightnessHelper);
+        _logger.LogTrace("已更新 Fluent 悬浮窗前景色。");
     }
 }

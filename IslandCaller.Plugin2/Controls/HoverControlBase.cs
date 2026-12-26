@@ -42,6 +42,8 @@ public abstract class HoverControlBase : UserControl
     private bool _touchDragThresholdElapsed;
     private Color? _secondaryButtonForeground;
     private Color? _primaryButtonForeground;
+    private Color? _label1Foreground;
+    private Color? _label2Foreground;
     private Point _miniPressPosition;
     private DispatcherTimer? _miniLongPressTimer;
     private bool _miniLongPressPending;
@@ -50,7 +52,9 @@ public abstract class HoverControlBase : UserControl
 
     protected abstract Button PrimaryButton { get; }
     protected abstract Button SecondaryButton { get; }
-    protected abstract TextBlock PrimaryButtonLabel { get; }
+    protected abstract TextBlock CallTextBlock { get; }
+    protected abstract TextBlock QuickCallLabel { get; }
+    protected abstract TextBlock CustomCallLabel { get; }
     protected abstract InputElement DragSurface { get; }
 
     protected HoverControlBase()
@@ -139,14 +143,19 @@ public abstract class HoverControlBase : UserControl
 
     private static bool TryGetButtonScreenRect(Button button, out PixelRect rect)
     {
+        return TryGetElementScreenRect(button, out rect);
+    }
+
+    private static bool TryGetElementScreenRect(Visual element, out PixelRect rect)
+    {
         rect = default;
-        if (!button.IsVisible || button.Bounds.Width <= 0 || button.Bounds.Height <= 0)
+        if (!element.IsVisible || element.Bounds.Width <= 0 || element.Bounds.Height <= 0)
         {
             return false;
         }
 
-        var topLeft = button.PointToScreen(default);
-        var bottomRight = button.PointToScreen(new Point(button.Bounds.Width, button.Bounds.Height));
+        var topLeft = element.PointToScreen(default);
+        var bottomRight = element.PointToScreen(new Point(element.Bounds.Width, element.Bounds.Height));
         int x = Math.Min(topLeft.X, bottomRight.X);
         int y = Math.Min(topLeft.Y, bottomRight.Y);
         int width = Math.Abs(bottomRight.X - topLeft.X);
@@ -158,6 +167,38 @@ public abstract class HoverControlBase : UserControl
 
         rect = new PixelRect(x, y, width, height);
         return true;
+    }
+
+    /// <summary>
+    /// 按标签各自所在位置的背景亮度自适应文字颜色：标签区域透明，采样值即真实背景，
+    /// 因此两颗标签可以分别独立适配（例如蓝色按钮下是深色背景、透明按钮下是浅色背景）。
+    /// </summary>
+    public void ApplyLabelsForegroundTheme(ScreenBrightnessHelper helper)
+    {
+        ApplyLabelForegroundTheme(QuickCallLabel, ref _label1Foreground, helper);
+        if (CustomCallLabel.IsVisible)
+        {
+            ApplyLabelForegroundTheme(CustomCallLabel, ref _label2Foreground, helper);
+        }
+    }
+
+    private void ApplyLabelForegroundTheme(TextBlock label, ref Color? cached, ScreenBrightnessHelper helper)
+    {
+        if (!label.IsVisible || label.Bounds.Width <= 0
+            || !TryGetElementScreenRect(label, out var rect)
+            || !helper.TryGetAverageRelativeLuminance(rect, out var luminance))
+        {
+            return;
+        }
+
+        var foreground = ScreenBrightnessHelper.GetRecommendedForeground(luminance);
+        if (cached == foreground)
+        {
+            return;
+        }
+
+        cached = foreground;
+        label.Foreground = foreground == Colors.White ? Brushes.White : Brushes.Black;
     }
 
     public void SetSecondaryButtonForeground(Color foreground)
