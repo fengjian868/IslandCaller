@@ -23,7 +23,7 @@ public partial class HoverFluentControl : HoverControlBase
 
     protected override Button PrimaryButton => Button1;
     protected override Button SecondaryButton => Button2;
-    protected override TextBlock CallTextBlock => CallText;
+    protected override TextBlock PrimaryButtonLabel => QuickLabel;
     protected override InputElement DragSurface => DragSurfacePanel;
 
     public HoverFluentControl()
@@ -96,7 +96,9 @@ public partial class HoverFluentControl : HoverControlBase
         bool isMiniLayout = hoverLayout == 2;
         _isMiniLayout = isMiniLayout;
 
-        CallTextBlock.IsVisible = isFullLayout;
+        // 按钮内文字仅在完整布局显示；紧凑/Mini 布局保持纯图标
+        PrimaryButtonLabel.IsVisible = isFullLayout;
+        CustomLabel.IsVisible = isFullLayout;
         PrimaryButton.Width = isFullLayout ? 88 : 56;
         if (isMiniLayout)
         {
@@ -108,8 +110,7 @@ public partial class HoverFluentControl : HoverControlBase
         }
 
         SecondaryButton.IsVisible = !isMiniLayout;
-        SecondaryButton.Width = 56;
-        // Mini 布局没有透明按钮，隐藏其标签；「快速抽取」标签始终保留
-        Label2.IsVisible = !isMiniLayout;
+        // 完整布局下按钮内要容纳「自定义抽取」文字，加宽到 72
+        SecondaryButton.Width = isFullLayout ? 72 : 56;
     }
 }

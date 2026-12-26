@@ -50,7 +50,7 @@ public abstract class HoverControlBase : UserControl
 
     protected abstract Button PrimaryButton { get; }
     protected abstract Button SecondaryButton { get; }
-    protected abstract TextBlock CallTextBlock { get; }
+    protected abstract TextBlock PrimaryButtonLabel { get; }
     protected abstract InputElement DragSurface { get; }
 
     protected HoverControlBase()

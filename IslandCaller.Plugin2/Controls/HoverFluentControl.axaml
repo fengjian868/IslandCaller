@@ -21,58 +21,52 @@
         Margin="7"
         Background="Transparent"
         Focusable="False">
-        <StackPanel
-            Orientation="Vertical"
-            Spacing="3"
-            HorizontalAlignment="Center"
-            Focusable="False">
-            <Button
-                x:Name="Button1"
-                Height="56"
-                Width="88"
-                Classes="accent"
-                Focusable="False"
-                IsEnabled="{Binding IsEnabled}">
-                <StackPanel
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="3"
-                    Focusable="False">
-                    <ci:FluentIcon Glyph="{Binding Glyph1}" FontSize="28" Focusable="False" Foreground="White"/>
-                    <TextBlock x:Name="CallText" Text="Call" FontFamily="HarmonyOS Sans SC" FontWeight="Medium" FontSize="21" VerticalAlignment="Center" Focusable="False" Foreground="White"/>
-                </StackPanel>
-            </Button>
-            <TextBlock
-                x:Name="Label1"
-                Text="快速抽取"
+        <Button
+            x:Name="Button1"
+            Height="56"
+            Width="88"
+            Classes="accent"
+            Focusable="False"
+            IsEnabled="{Binding IsEnabled}">
+            <StackPanel
                 HorizontalAlignment="Center"
-                FontFamily="HarmonyOS Sans SC"
-                FontSize="12"
-                Opacity="0.85"
-                Focusable="False"/>
-        </StackPanel>
-        <StackPanel
-            Orientation="Vertical"
-            Spacing="3"
-            HorizontalAlignment="Center"
-            Focusable="False">
-            <Button
-                x:Name="Button2"
-                Height="56"
-                Width="58"
-                IsEnabled="{Binding IsEnabled}"
+                VerticalAlignment="Center"
+                Orientation="Vertical"
+                Spacing="2"
                 Focusable="False">
-                <ci:FluentIcon Glyph="{Binding Glyph2}" FontSize="28" Focusable="False"/>
-            </Button>
-            <TextBlock
-                x:Name="Label2"
-                Text="自定义抽取"
+                <ci:FluentIcon Glyph="{Binding Glyph1}" FontSize="24" Focusable="False" Foreground="White"/>
+                <TextBlock
+                    x:Name="QuickLabel"
+                    Text="快速抽取"
+                    FontFamily="HarmonyOS Sans SC"
+                    FontSize="12"
+                    FontWeight="Medium"
+                    HorizontalAlignment="Center"
+                    Focusable="False"
+                    Foreground="White"/>
+            </StackPanel>
+        </Button>
+        <Button
+            x:Name="Button2"
+            Height="56"
+            Width="72"
+            IsEnabled="{Binding IsEnabled}"
+            Focusable="False">
+            <StackPanel
                 HorizontalAlignment="Center"
-                FontFamily="HarmonyOS Sans SC"
-                FontSize="12"
-                Opacity="0.85"
-                Focusable="False"/>
-        </StackPanel>
+                VerticalAlignment="Center"
+                Orientation="Vertical"
+                Spacing="2"
+                Focusable="False">
+                <ci:FluentIcon Glyph="{Binding Glyph2}" FontSize="24" Focusable="False"/>
+                <TextBlock
+                    x:Name="CustomLabel"
+                    Text="自定义抽取"
+                    FontFamily="HarmonyOS Sans SC"
+                    FontSize="12"
+                    HorizontalAlignment="Center"
+                    Focusable="False"/>
+            </StackPanel>
+        </Button>
     </StackPanel>
 </UserControl>
