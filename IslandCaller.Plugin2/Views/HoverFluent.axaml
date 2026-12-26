@@ -13,7 +13,7 @@
         ExtendClientAreaTitleBarHeightHint="-1"
         TransparencyLevelHint="AcrylicBlur"
         Background = "Transparent"
-        WindowDecorations="BorderOnly"
+        SystemDecorations="BorderOnly"
         SizeToContent="Manual"
         MinWidth="0"
         MinHeight="0"

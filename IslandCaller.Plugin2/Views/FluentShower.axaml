@@ -9,7 +9,7 @@
         x:Class="IslandCaller.Views.FluentShower"
         Title="FluentShower"
         Topmost="True"
-        WindowDecorations="BorderOnly"
+        SystemDecorations="BorderOnly"
         Focusable="False"
         Background="Transparent"
         ExtendClientAreaToDecorationsHint="True"

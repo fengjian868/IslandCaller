@@ -109,16 +109,16 @@ public partial class SettingPage : SettingsPageBase
             ? string.Empty
             : $"\n\n同时会移除引用此名单的 {ruleCount} 条科目规则。";
 
-        var dialog = new FAContentDialog
+        var dialog = new ContentDialog
         {
             Title = "移除名单",
             Content = $"确定要从档案列表中移除“{profileName}”吗？本地名单文件不会被删除。{rulesDescription}",
             PrimaryButtonText = "移除",
             SecondaryButtonText = "取消",
-            DefaultButton = FAContentDialogButton.Secondary
+            DefaultButton = ContentDialogButton.Secondary
         };
         var result = await dialog.ShowAsync(owner);
-        if (result != FAContentDialogResult.Primary)
+        if (result != ContentDialogResult.Primary)
         {
             return;
         }
@@ -184,7 +184,7 @@ public partial class SettingPage : SettingsPageBase
                 return;
             }
 
-            using var storageFile = await PlatformServices.FilePickerService.GetFileAsync(filePath, topLevel)
+            using var storageFile = await topLevel.StorageProvider.TryGetFileFromPathAsync(filePath)
                                      ?? throw new FileNotFoundException("无法打开导出目标文件。", filePath);
             await using var outputStream = await storageFile.OpenWriteAsync();
             if (outputStream.CanSeek)
@@ -234,15 +234,15 @@ public partial class SettingPage : SettingsPageBase
                 return;
             }
 
-            var confirmation = new FATaskDialog
+            var confirmation = new TaskDialog
             {
                 Header = "导入 IslandCaller 数据包",
                 Content = "导入将清空现有的 IslandCaller 设置、名单、历史记录以及 AppData 下的其他插件数据，并使用数据包内容完全替换。此操作不可逆，确定要继续吗？",
                 XamlRoot = this,
                 Buttons =
                 {
-                    new FATaskDialogButton("取消", false),
-                    new FATaskDialogButton("继续导入", true)
+                    new TaskDialogButton("取消", false),
+                    new TaskDialogButton("继续导入", true)
                     {
                         IsDefault = true
                     }
@@ -259,7 +259,7 @@ public partial class SettingPage : SettingsPageBase
                 $"IslandCaller-import-{Guid.NewGuid():N}.iscdoc");
             try
             {
-                using (var storageFile = await PlatformServices.FilePickerService.GetFileAsync(filePaths[0], topLevel)
+                using (var storageFile = await topLevel.StorageProvider.TryGetFileFromPathAsync(filePaths[0])
                                            ?? throw new FileNotFoundException("无法打开所选数据包。", filePaths[0]))
                 await using (var inputStream = await storageFile.OpenReadAsync())
                 await using (var temporaryPackageStream = new FileStream(

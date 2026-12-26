@@ -3,7 +3,7 @@ using Avalonia.Threading;
 using ClassIsland.Shared;
 using Avalonia;
 using Avalonia.Animation;
-using Avalonia.Animation.Easing;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;

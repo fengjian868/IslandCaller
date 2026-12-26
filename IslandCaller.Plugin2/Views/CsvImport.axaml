@@ -9,7 +9,7 @@
         ExtendClientAreaTitleBarHeightHint="-1"
         ExtendClientAreaToDecorationsHint="True"
         Background="Transparent"
-        WindowDecorations="Full"
+        SystemDecorations="Full"
         TransparencyLevelHint="Mica"
         CanResize="False"
         Height="290"
