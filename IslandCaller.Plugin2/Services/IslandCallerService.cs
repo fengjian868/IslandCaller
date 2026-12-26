@@ -8,7 +8,6 @@ using IslandCaller.Plugin2.Helpers;
 using IslandCaller.Services.NotificationProvidersNew;
 using IslandCaller.Views;
 using Microsoft.Extensions.Logging;
-using OmniTTS.Shared;
 
 namespace IslandCaller.Services.IslandCallerService
 {
@@ -24,7 +23,6 @@ namespace IslandCaller.Services.IslandCallerService
         private HistoryService HistoryService { get; set; }
         private ProfileService ProfileService { get; set; }
         private ProfileRuntimeService ProfileRuntimeService { get; set; }
-        private IOmniTTS? OmniTTS { get; set; }
         private ISpeechService? ClassIslandTTS { get; set; }
         private WindowsManager WindowsManager { get; set; }
         public Status Status { get; set; }
@@ -47,15 +45,14 @@ namespace IslandCaller.Services.IslandCallerService
             ClassIslandProfileService = IAppHost.TryGetService<IProfileService>();
             UriNavigationService = IAppHost.TryGetService<IUriNavigationService>();
             ClassIslandTTS = IAppHost.TryGetService<ISpeechService>();
-            OmniTTS = IAppHost.TryGetService<IOmniTTS>();
 
             Status.IslandCallerServiceInitialized = false;
             Status.IsTimeStatusAvailable = !(Settings.Instance.General.BreakDisable & (LessonsService?.CurrentState ?? TimeState.OnClass) == TimeState.Breaking);
             Status.InterruptionEnable = Settings.Instance.General.Interruptable;
 
             // 检查设置项是否有效
+            OmniTtsBridge.Refresh();
             if (Settings.Instance.TTS.Provider == Plugin2.TtsProvider.OmniTTS && !CheckDependences.CheckOmniTTS()) Settings.Instance.TTS.Provider = Plugin2.TtsProvider.None;
-            OmniTTS = IAppHost.TryGetService<IOmniTTS>();
 
             if (Settings.Instance.Profile.IsPreferProfile)
             {
@@ -234,7 +231,7 @@ namespace IslandCaller.Services.IslandCallerService
             // 发送结果
             Cts = new CancellationTokenSource();
             var thisCts = Cts;
-            if (Settings.Instance.TTS.Provider == Plugin2.TtsProvider.OmniTTS) OmniTTS?.PlayAudio(speechContent, Cts.Token);
+            if (Settings.Instance.TTS.Provider == Plugin2.TtsProvider.OmniTTS) OmniTtsBridge.PlayAudio(speechContent, Cts.Token);
             else if (Settings.Instance.TTS.Provider == Plugin2.TtsProvider.ClassIsland) ClassIslandTTS?.EnqueueSpeechQueue(speechContent);
             if ((Settings.Instance.Call.NotifyMethod & 0b01) != 0) _ = new IslandCallerNotificationProviderNew().RandomCall(output, duration, Cts.Token);
             if ((Settings.Instance.Call.NotifyMethod & 0b10) != 0) _ = WindowsManager.ShowCallWindowAsync(output, duration, Cts.Token);

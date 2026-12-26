@@ -1,8 +1,12 @@
+using System.Diagnostics;
 using Avalonia.Threading;
 using ClassIsland.Shared;
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using ClassIsland.Core.Controls;
 using IslandCaller.Helpers;
 using IslandCaller.Models;
@@ -21,6 +25,15 @@ internal class WindowsManager
     private readonly NativeGlass.Callback _callback;
     private bool _nativeMini;
     private long _showerId;
+
+    // SecRandom 风格抽取动画参数：先在候选名单中由快到慢滚动，再以淡入上浮揭晓结果。
+    private const double RollDurationMs = 1400;
+    private const double RollIntervalStartMs = 40;
+    private const double RollIntervalEndMs = 200;
+    private const int RevealFrameDelayMs = 16;
+    private const int RevealDurationMs = 450;
+    private const double RevealFloatDistance = 34.0;
+    private const double RevealStartScale = 0.96;
 
     public Window? HoverWindow { get; private set; }
     public Window? ShowerWindow { get; private set; }
@@ -117,13 +130,24 @@ internal class WindowsManager
 
         showerWindow.Content = showPanel;
 
+        // 用最宽的候选名一起测量，滚动过程中更长的名字也不会被窗口裁掉。
+        var rollCandidates = GetRollCandidates();
         showPanel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var contentWidth = showPanel.DesiredSize.Width;
+        foreach (var candidate in rollCandidates)
+        {
+            nameText.Text = candidate;
+            showPanel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            contentWidth = Math.Max(contentWidth, showPanel.DesiredSize.Width);
+        }
+        nameText.Text = text;
+
         var screen = showerWindow.Screens.Primary;
         PixelRect? captureRect = null;
-        if (screen is not null && showPanel.DesiredSize.Width > 0)
+        if (screen is not null && contentWidth > 0)
         {
             var scaling = screen.Scaling;
-            var width = Math.Max(1, (int)Math.Ceiling(showPanel.DesiredSize.Width));
+            var width = Math.Max(1, (int)Math.Ceiling(contentWidth));
             var height = Math.Max(1, (int)Math.Ceiling(showerWindow.Height));
             showerWindow.Width = width;
 
@@ -153,6 +177,8 @@ internal class WindowsManager
         showerWindow.Show();
         try
         {
+            // SecRandom 风格抽取动画：候选名滚动 + FadeFloat 揭晓，然后按设定时长展示结果。
+            await PlayDrawRevealAsync(showPanel, nameText, rollCandidates, text, token);
             await Task.Delay((int)(duration * 1000), token);
         }
         catch (OperationCanceledException)
@@ -168,6 +194,75 @@ internal class WindowsManager
         }
 
         _logger.LogInformation("Call window closed for text: {Text}", text);
+    }
+
+    /// <summary>获取当前档案的学生姓名作为滚动候选池，取不到或为空时跳过滚动。</summary>
+    private static List<string> GetRollCandidates()
+    {
+        try
+        {
+            return IAppHost.GetService<ProfileService>().Members
+                .Select(member => member.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct()
+                .Take(60)
+                .ToList();
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// SecRandom 风格的抽取展示动画：先在候选名单中由快到慢滚动（间隔 40ms→200ms 二次减速），
+    /// 再以 FadeFloat 揭晓最终结果——透明度 0→1、上浮 34px、缩放 0.96→1，缓出曲线。
+    /// </summary>
+    private static async Task PlayDrawRevealAsync(
+        Control showPanel, TextBlock nameText, IReadOnlyList<string> candidates, string finalText, CancellationToken token)
+    {
+        if (candidates.Count > 0)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            var previous = string.Empty;
+            while (stopwatch.Elapsed.TotalMilliseconds < RollDurationMs)
+            {
+                var next = candidates[Random.Shared.Next(candidates.Count)];
+                while (candidates.Count > 1 && next == previous)
+                {
+                    next = candidates[Random.Shared.Next(candidates.Count)];
+                }
+                previous = next;
+                nameText.Text = next;
+                var progress = Math.Min(1.0, stopwatch.Elapsed.TotalMilliseconds / RollDurationMs);
+                var delay = RollIntervalStartMs + (RollIntervalEndMs - RollIntervalStartMs) * progress * progress;
+                await Task.Delay((int)delay, token);
+            }
+        }
+
+        nameText.Text = finalText;
+        showPanel.Opacity = 0;
+        showPanel.RenderTransformOrigin = RelativePoint.Center;
+        showPanel.RenderTransform = TransformOperations.Parse(
+            $"translateY({RevealFloatDistance}px) scale({RevealStartScale})");
+        showPanel.Transitions = new Transitions
+        {
+            new DoubleTransition
+            {
+                Property = Visual.OpacityProperty,
+                Duration = TimeSpan.FromMilliseconds(RevealDurationMs),
+                Easing = new CubicEaseOut()
+            },
+            new TransformOperationsTransition
+            {
+                Property = Visual.RenderTransformProperty,
+                Duration = TimeSpan.FromMilliseconds(RevealDurationMs),
+                Easing = new CubicEaseOut()
+            }
+        };
+        await Task.Delay(RevealFrameDelayMs, token);
+        showPanel.Opacity = 1;
+        showPanel.RenderTransform = TransformOperations.Parse("translateY(0px) scale(1)");
     }
 
     internal void ShowCallWindow(string text, float duration, CancellationToken token) => _ = ShowCallWindowAsync(text, duration, token);

@@ -18,7 +18,7 @@
             <ci:FluentIcon Glyph="&#xE58F;" FontSize="22" VerticalAlignment="Center"/>
             <TextBlock Text="设置名单名称" FontSize="18" Margin="6,0,0,0" VerticalAlignment="Center"/>
         </StackPanel>
-        <TextBox x:Name="NameInput" PlaceholderText="请输入名单名称" Margin="0,18,0,12"/>
+        <TextBox x:Name="NameInput" Watermark="请输入名单名称" Margin="0,18,0,12"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="取消" Click="CancelButton_OnClick" Margin="0,0,8,0"/>
             <Button Content="确定" Classes="accent" Click="ConfirmButton_OnClick"/>

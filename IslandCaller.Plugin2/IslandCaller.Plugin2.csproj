@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
+        <LangVersion>14.0</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AvaloniaUseCompiledBindingsByDefault>True</AvaloniaUseCompiledBindingsByDefault>
@@ -12,7 +13,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <ClassIslandPluginSdkVersion>2.1.1.1</ClassIslandPluginSdkVersion>
+        <ClassIslandPluginSdkVersion>2.1.0.1</ClassIslandPluginSdkVersion>
         <WindowsSdkNetVersion>10.0.26100.87</WindowsSdkNetVersion>
         <WindowsSdkPackageVersion>$(WindowsSdkNetVersion)</WindowsSdkPackageVersion>
     </PropertyGroup>
@@ -23,11 +24,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.2">
+        <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1">
             <ExcludeAssets>runtime; native</ExcludeAssets>
         </PackageReference>
-        <PackageReference Include="SuperAutoIsland.Interface" Version="0.3.9.3-dev.4" GeneratePathProperty="true" />
-        <PackageReference Include="OmniTTS.Shared" Version="1.0.0" />
+        <PackageReference Include="SuperAutoIsland.Interface" Version="0.1.3" GeneratePathProperty="true" />
     </ItemGroup>
 
     <ItemGroup>
@@ -50,8 +50,8 @@
          closure instead of bundling host-owned assemblies. -->
     <Target Name="FilterDynamicLoadingDependencies" AfterTargets="ResolvePackageDependenciesForBuild">
         <ItemGroup>
-            <_PluginRuntimeDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'OmniTTS.Shared.dll' Or '%(Filename)%(Extension)' == 'SuperAutoIsland.Interface.dll'" />
-            <_PluginRuntimeDependency Include="$(PkgSuperAutoIsland_Interface)\lib\net10.0\SuperAutoIsland.Interface.dll" />
+            <_PluginRuntimeDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'SuperAutoIsland.Interface.dll'" />
+            <_PluginRuntimeDependency Include="$(PkgSuperAutoIsland_Interface)\lib\net8.0\SuperAutoIsland.Interface.dll" />
             <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
             <ReferenceCopyLocalPaths Include="@(_PluginRuntimeDependency)" />
         </ItemGroup>

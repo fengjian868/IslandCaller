@@ -40,9 +40,9 @@ public abstract class HoverWindowBase : Window, IHoverWindow
     protected virtual void UpdateWindowChrome(int hoverLayout)
     {
         bool isMiniLayout = hoverLayout == 2;
-        WindowDecorations = isMiniLayout
-            ? Avalonia.Controls.WindowDecorations.None
-            : Avalonia.Controls.WindowDecorations.BorderOnly;
+        SystemDecorations = isMiniLayout
+            ? Avalonia.Controls.SystemDecorations.None
+            : Avalonia.Controls.SystemDecorations.BorderOnly;
         TransparencyLevelHint = isMiniLayout
             ? [Avalonia.Controls.WindowTransparencyLevel.Transparent]
             : [Avalonia.Controls.WindowTransparencyLevel.AcrylicBlur, Avalonia.Controls.WindowTransparencyLevel.Transparent];

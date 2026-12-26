@@ -20,7 +20,9 @@ using IslandCaller.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SuperAutoIsland.Interface.Metadata;
+using SuperAutoIsland.Interface;
+using SuperAutoIsland.Interface.MetaData;
+using SuperAutoIsland.Interface.MetaData.ArgsType;
 using SuperAutoIsland.Interface.Services;
 
 namespace IslandCaller
@@ -126,25 +128,35 @@ namespace IslandCaller
         {
             try
             {
-                IAppHost.GetService<ISaiServer>().RegisterBlocks("IslandCaller", blocks => blocks
-                    .AddBlock(new BlockMetadata("IslandCaller.Call")
-                    {
-                        Kind = BlockKind.Action,
-                        Name = "随机点名",
-                        Icon = ("点名", "\uECF9"),
-                    })
-                    .AddBlock(new BlockMetadata("IslandCaller.EnableHover")
-                    {
-                        Kind = BlockKind.Action,
-                        Name = "显示悬浮窗",
-                        Icon = ("显示", "\uF484"),
-                    })
-                    .AddBlock(new BlockMetadata("IslandCaller.DisableHover")
-                    {
-                        Kind = BlockKind.Action,
-                        Name = "隐藏悬浮窗",
-                        Icon = ("隐藏", "\uF486"),
-                    }));
+                IAppHost.GetService<ISaiServer>().RegisterBlocks("IslandCaller", new RegisterData
+                {
+                    Actions =
+                    [
+                        new BlockMetadata
+                        {
+                            Id = "IslandCaller.Call",
+                            Name = "随机点名",
+                            Icon = ("点名", "\uECF9"),
+                            Args = new Dictionary<string, MetaArgsBase>()
+                        },
+                        new BlockMetadata
+                        {
+                            Id = "IslandCaller.EnableHover",
+                            Name = "显示悬浮窗",
+                            Icon = ("显示", "\uF484"),
+                            Args = new Dictionary<string, MetaArgsBase>()
+                        },
+                        new BlockMetadata
+                        {
+                            Id = "IslandCaller.DisableHover",
+                            Name = "隐藏悬浮窗",
+                            Icon = ("隐藏", "\uF486"),
+                            Args = new Dictionary<string, MetaArgsBase>()
+                        }
+                    ],
+                    Rules = [],
+                    Data = []
+                });
 
                 logger?.LogInformation("已注册 SuperAutoIsland 积木：随机点名、显示悬浮窗、隐藏悬浮窗");
             }

@@ -18,14 +18,14 @@
     </Design.DataContext>
     <ScrollViewer>
         <StackPanel Classes="settings-container animated-intro">
-            <fa:FAInfoBar
+            <fa:InfoBar
             IsEnabled="True"
             IsOpen="True"
             IsVisible="True"
             IsClosable="True"
             Severity="Informational"
             Message="📢高性能 LiquidGlass 效果现已上线！欢迎体验！"/>
-            <fa:FAInfoBar
+            <fa:InfoBar
             IsEnabled="True"
             IsOpen="True"
             IsVisible="True"
@@ -35,45 +35,45 @@
         <!-- 基本设置 -->
         <ci:IconText Glyph="&#xEF27;" Text="基本设置" Margin="0,0,0,4"/>
         <!-- 下课禁用 -->
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xE4CE;}"
         Header="下课禁用"
         Description="在课间禁用所有点名功能">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ToggleSwitch
                 IsChecked="{Binding IsBreakDisable, Mode=TwoWay}"/>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
         <!-- 打断点名-->
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xEE67;}"
         Header="打断点名"
         Description="打断上一次点名，并触发新的点名">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ToggleSwitch
                 IsChecked="{Binding Interruptable, Mode=TwoWay}"/>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
 
         <!-- 悬浮窗设置 -->
         <Separator Margin="0 12 0 4" />
         <ci:IconText Glyph="&#xF485;" Text="悬浮窗设置" Margin="0,0,0,4"/>
         <!-- 启用悬浮窗 -->
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xF485;}"
         Header="启用悬浮窗"
         Description="是否显示点名悬浮窗">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ToggleSwitch 
                 IsChecked="{Binding IsHoverEnable, Mode=TwoWay}"/>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
         <!-- 悬浮窗缩放系数 -->
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xEE83;}"
         Header="悬浮窗缩放系数"
         Description="调整悬浮窗大小，以适配不同的屏幕">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <Slider Minimum="0.5" Maximum="2"
                         VerticalAlignment="Center"
                         TickFrequency="0.05"
@@ -82,66 +82,66 @@
                         Classes="auto-tooltip"
                         ci3:SliderDragTooltipAssist.StringFormat="F2"
                         Value="{Binding HoverScalingFactor, Mode=TwoWay}"/>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xEFBD;}"
         Header="悬浮窗布局"
         Description="选择完整、紧凑或 Mini 悬浮窗布局">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ComboBox SelectedIndex="{Binding HoverLayout, Mode=TwoWay}" Width="180">
                     <ComboBoxItem Content="完整"/>
                     <ComboBoxItem Content="紧凑"/>
                     <ComboBoxItem Content="Mini"/>
                 </ComboBox>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xE7C3;}"
         Header="Mini 悬浮窗主题" IsEnabled="{Binding IsMini}"
         Description="仅 Mini 支持 LiquidGlass，完整和紧凑布局使用 Fluent">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ComboBox SelectedIndex="{Binding HoverTheme, Mode=TwoWay}" Width="180">
                     <ComboBoxItem Content="Fluent"/>
                     <ComboBoxItem Content="LiquidGlass (Dev)"/>
                 </ComboBox>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
 
         <!-- 点名设置 -->
         <Separator Margin="0 12 0 4" />
         <ci:IconText Glyph="&#xECF9;" Text="点名设置" Margin="0,0,0,4"/>
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xECEF;}"
         Header="点名结果展示渠道"
         Description="选择展示点名结果的提醒渠道，可多选">
-            <fa:FASettingsExpanderItem IsClickEnabled="false">
+            <fa:SettingsExpanderItem IsClickEnabled="false">
                 <StackPanel Orientation="Horizontal" Spacing="16">
                     <CheckBox Content="ClassIsland 提醒"
                               IsChecked="{Binding IsClassIslandNotificationEnabled, Mode=TwoWay}" />
                     <CheckBox Content="IslandCaller 提醒"
                               IsChecked="{Binding IsIslandCallerNotificationEnabled, Mode=TwoWay}" />
                 </StackPanel>
-            </fa:FASettingsExpanderItem>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpanderItem>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xE7C3;}"
         Header="点名展示主题"
         Description="选择 IslandCaller 展示窗口的 Fluent 或 LiquidGlass 外观">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ComboBox SelectedIndex="{Binding ShowerTheme, Mode=TwoWay}" Width="180">
                     <ComboBoxItem Content="Fluent"/>
                     <ComboBoxItem Content="LiquidGlass (Dev)"/>
                 </ComboBox>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xE4C4;}"
         Header="点名提醒时长"
         Description="调整单次点名提醒的持续时间，总时长为 {人数 * 基础时间 + 附加时间}">
-            <fa:FASettingsExpanderItem IsClickEnabled="false" >
+            <fa:SettingsExpanderItem IsClickEnabled="false" >
                 <ci:IconText Glyph="&#xED07;" Text="基础时间"/>
-                <fa:FASettingsExpanderItem.Footer>
+                <fa:SettingsExpanderItem.Footer>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding BaseTime, StringFormat={}{0:F2}}" FontSize="15" VerticalAlignment="Center" Margin="8,0"/>
                         <Slider Minimum="0" Maximum="5"
@@ -151,11 +151,11 @@
                             IsSnapToTickEnabled="True"
                             Value="{Binding BaseTime, Mode=TwoWay}"/>
                     </StackPanel>
-                </fa:FASettingsExpanderItem.Footer>
-            </fa:FASettingsExpanderItem>
-            <fa:FASettingsExpanderItem IsClickEnabled="false" >
+                </fa:SettingsExpanderItem.Footer>
+            </fa:SettingsExpanderItem>
+            <fa:SettingsExpanderItem IsClickEnabled="false" >
                 <ci:IconText Glyph="&#xE00F;" Text="附加时间"/>
-                <fa:FASettingsExpanderItem.Footer>
+                <fa:SettingsExpanderItem.Footer>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding AdditionalTime, StringFormat={}{0:F1}}" FontSize="15" VerticalAlignment="Center" Margin="8,0"/>
                         <Slider Minimum="-5" Maximum="8"
@@ -165,65 +165,65 @@
                                 IsSnapToTickEnabled="True"
                                 Value="{Binding AdditionalTime, Mode=TwoWay}"/>
                     </StackPanel>
-                </fa:FASettingsExpanderItem.Footer>
-            </fa:FASettingsExpanderItem>
-        </fa:FASettingsExpander>
+                </fa:SettingsExpanderItem.Footer>
+            </fa:SettingsExpanderItem>
+        </fa:SettingsExpander>
 
         <!-- TTS 设置 -->
         <Separator Margin="0 12 0 4" />
         <ci:IconText Glyph="&#xED53;" Text="TTS 设置" Margin="0,0,0,4"/>
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xECD9;}"
         Header="TTS 提供方"
         Description="选择用于播报点名结果的 TTS 提供方">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ComboBox ItemsSource="{Binding TtsProviders}"
                               SelectedItem="{Binding Provider, Mode=TwoWay}"
                               Width="180"/>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
 
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
         IconSource="{ci:FluentIconSource &#xE55F;}"
         Header="TTS 前后文"
         Description="在TTS播报前后添加自定义文本">
-            <fa:FASettingsExpanderItem IsClickEnabled="false" >
+            <fa:SettingsExpanderItem IsClickEnabled="false" >
                 <ci:IconText Glyph="&#xF1C0;" Text="播报前文本"/>
-                <fa:FASettingsExpanderItem.Footer>
+                <fa:SettingsExpanderItem.Footer>
                     <TextBox Text="{Binding BeforeText}" Width="500"/>
-                </fa:FASettingsExpanderItem.Footer>
-            </fa:FASettingsExpanderItem>
-            <fa:FASettingsExpanderItem IsClickEnabled="false" >
+                </fa:SettingsExpanderItem.Footer>
+            </fa:SettingsExpanderItem>
+            <fa:SettingsExpanderItem IsClickEnabled="false" >
                 <ci:IconText Glyph="&#xF1C2;" Text="播报后文本"/>
-                <fa:FASettingsExpanderItem.Footer>
+                <fa:SettingsExpanderItem.Footer>
                     <TextBox Text="{Binding AfterText}" Width="500"/>
-                </fa:FASettingsExpanderItem.Footer>
-            </fa:FASettingsExpanderItem>
-            <fa:FASettingsExpanderItem IsClickEnabled="false" >
+                </fa:SettingsExpanderItem.Footer>
+            </fa:SettingsExpanderItem>
+            <fa:SettingsExpanderItem IsClickEnabled="false" >
                 <ci:IconText Glyph="&#xE55D;" Text="播报文本示例"/>
-                <fa:FASettingsExpanderItem.Footer>
+                <fa:SettingsExpanderItem.Footer>
                     <TextBlock Text="{Binding ExampleText}" Width="500" TextWrapping="Wrap"/>
-                </fa:FASettingsExpanderItem.Footer>
-            </fa:FASettingsExpanderItem>
-        </fa:FASettingsExpander>
+                </fa:SettingsExpanderItem.Footer>
+            </fa:SettingsExpanderItem>
+        </fa:SettingsExpander>
         <!-- 档案设置 -->
         <Separator Margin="0 12 0 4" />
         <ci:IconText Glyph="&#xF1F4;" Text="档案设置" Margin="0,0,0,4"/>
-        <fa:FASettingsExpander
+        <fa:SettingsExpander
             IconSource="{ci:FluentIconSource &#xF20C;}"
             Header="档案编辑"
             Description="导入、编辑或移除点名名单"
             ItemsSource="{Binding ProfileItems}">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <Button Click="CreateProfileButton_OnClick">
                     <ci:IconText Glyph="&#xE00D;" Text="新建名单"/>
                 </Button>
-            </fa:FASettingsExpander.Footer>
-            <fa:FASettingsExpander.ItemTemplate>
+            </fa:SettingsExpander.Footer>
+            <fa:SettingsExpander.ItemTemplate>
                 <DataTemplate x:CompileBindings="False">
-                    <fa:FASettingsExpanderItem Description="编辑此名单中的学生信息">
+                    <fa:SettingsExpanderItem Description="编辑此名单中的学生信息">
                         <TextBlock Text="{Binding Name}"/>
-                        <fa:FASettingsExpanderItem.Footer>
+                        <fa:SettingsExpanderItem.Footer>
                             <StackPanel Orientation="Horizontal">
                                 <Button Tag="{Binding ProfileId}" Click="EditButton_OnClick" Margin="0,0,8,0">
                                     <ci:IconText Glyph="&#xE70F;" Text="编辑"/>
@@ -235,16 +235,16 @@
                                     <ci:IconText Glyph="&#xE61D;" Text="删除"/>
                                 </Button>
                             </StackPanel>
-                        </fa:FASettingsExpanderItem.Footer>
-                    </fa:FASettingsExpanderItem>
+                        </fa:SettingsExpanderItem.Footer>
+                    </fa:SettingsExpanderItem>
                 </DataTemplate>
-            </fa:FASettingsExpander.ItemTemplate>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.ItemTemplate>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
             IconSource="{ci:FluentIconSource &#xE6A7;}"
             Header="默认名单"
             Description="选择点名时使用的默认名单">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ComboBox ItemsSource="{Binding ProfileItems}"
                           SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
                           Width="260">
@@ -254,19 +254,19 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
             IconSource="{ci:FluentIconSource &#xE6F9;}"
             Header="按科目切换名单"
             Description="上课时根据当前科目自动选择名单"
             ItemsSource="{Binding ProfilePreferenceItems}">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <ToggleSwitch IsChecked="{Binding IsPreferProfile, Mode=TwoWay}"/>
-            </fa:FASettingsExpander.Footer>
-            <fa:FASettingsExpander.ItemTemplate>
+            </fa:SettingsExpander.Footer>
+            <fa:SettingsExpander.ItemTemplate>
                 <DataTemplate x:CompileBindings="False">
-                    <fa:FASettingsExpanderItem IsClickEnabled="false">
+                    <fa:SettingsExpanderItem IsClickEnabled="false">
                         <StackPanel>
                             <StackPanel IsVisible="{Binding IsAddAction}">
                                 <Button Click="AddProfilePreferenceRuleButton_OnClick"
@@ -302,25 +302,25 @@
                                 </Button>
                             </StackPanel>
                         </StackPanel>
-                    </fa:FASettingsExpanderItem>
+                    </fa:SettingsExpanderItem>
                 </DataTemplate>
-            </fa:FASettingsExpander.ItemTemplate>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.ItemTemplate>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
             IconSource="{ci:FluentIconSource &#xE2C2;}"
             Header="清除点名历史"
             Description="清除当前使用名单的长期和本节课点名记录">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <Button Click="ClearButton_OnClick">
                     <ci:IconText Glyph="&#xE2C2;" Text="清除历史记录"/>
                 </Button>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
-        <fa:FASettingsExpander
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
+        <fa:SettingsExpander
             IconSource="{ci:FluentIconSource &#xE89D;}"
             Header="档案数据导入与导出"
             Description="完整导入或导出 IslandCaller 设置及 AppData 数据">
-            <fa:FASettingsExpander.Footer>
+            <fa:SettingsExpander.Footer>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Click="ImportSettingsButton_OnClick">
                         <ci:IconText Glyph="&#xE879;" Text="导入数据包"/>
@@ -329,8 +329,8 @@
                         <ci:IconText Glyph="&#xE87B;" Text="导出数据包"/>
                     </Button>
                 </StackPanel>
-            </fa:FASettingsExpander.Footer>
-        </fa:FASettingsExpander>
+            </fa:SettingsExpander.Footer>
+        </fa:SettingsExpander>
   </StackPanel>
     </ScrollViewer>
 </ci2:SettingsPageBase>
