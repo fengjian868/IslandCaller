@@ -1,0 +1,76 @@
+name: Build CIPX
+
+# 专用构建流水线：生成 .cipx 并以 Artifact 方式提供下载（不发布 Release）。
+# 运行结束后，在运行页面的 Summary 中生成下载入口（GitHub Actions / Nightly.link / GhProxy）。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-cipx:
+    name: build-cipx
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Read plugin version
+        id: version
+        shell: pwsh
+        run: |
+          $versionLine = Select-String -Path IslandCaller.Plugin2/manifest.yml -Pattern '^version:\s*(\d+\.\d+\.\d+\.\d+)'
+          if (!$versionLine) { throw 'Missing four-part plugin version.' }
+          "version=$($versionLine.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
+      - name: Build and package CIPX
+        shell: pwsh
+        run: |
+          ./scripts/Package-Release.ps1 -Version $env:PLUGIN_VERSION
+          Copy-Item "artifacts/release/$env:PLUGIN_VERSION/IslandCaller.Plugin2.cipx" artifacts/
+        env:
+          PLUGIN_VERSION: ${{ steps.version.outputs.version }}
+
+      - name: Upload CIPX artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: IslandCaller.Plugin2-cipx
+          if-no-files-found: error
+          path: artifacts/IslandCaller.Plugin2.cipx
+
+      # 在 Job Summary 中生成下载页；如需更换 GhProxy 加速镜像域名，
+      # 修改下方 GHPROXY_FAST_MIRROR / GHPROXY_MIRROR 两个变量即可。
+      - name: Write download summary
+        shell: pwsh
+        env:
+          PLUGIN_VERSION: ${{ steps.version.outputs.version }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REPOSITORY: ${{ github.repository }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          GHPROXY_FAST_MIRROR: https://ghproxy.net
+          GHPROXY_MIRROR: https://gh-proxy.com
+        run: |
+          $nightly = "https://nightly.link/$env:REPOSITORY/actions/artifacts/$env:ARTIFACT_ID.zip"
+          $lines = @(
+            '# CIPX 插件包构建'
+            ''
+            "- 版本：$env:PLUGIN_VERSION"
+            "- 提交：$env:COMMIT_SHA"
+            "- 跑道：#$env:RUN_NUMBER"
+            ''
+            "- [GitHub Actions 下载]($env:ARTIFACT_URL)"
+            "- [Nightly.link 下载]($nightly)"
+            "- [GhProxy 加速镜像]($env:GHPROXY_FAST_MIRROR/$nightly)"
+            "- [GhProxy 镜像]($env:GHPROXY_MIRROR/$nightly)"
+          )
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($lines -join "`n") -Encoding utf8
