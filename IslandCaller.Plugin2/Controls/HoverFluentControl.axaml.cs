@@ -109,5 +109,6 @@ public partial class HoverFluentControl : HoverControlBase
 
         SecondaryButton.IsVisible = !isMiniLayout;
         SecondaryButton.Width = 56;
+        HintText.IsVisible = !isMiniLayout;
     }
 }
